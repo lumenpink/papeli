@@ -1,7 +1,7 @@
 use papeli::config::Config;
 use papeli::milter::{
-    EmailProcessor, SMFIC_BODY, SMFIC_BODYEOB, SMFIC_OPTNEG, SMFIC_QUIT, SMFIR_REPLBODY,
-    SMFIS_CONTINUE, handle_milter_stream,
+    EmailProcessor, SMFIC_BODY, SMFIC_BODYEOB, SMFIC_OPTNEG, SMFIC_QUIT, SMFIR_ADDHEADER,
+    SMFIR_REPLBODY, SMFIS_CONTINUE, handle_milter_stream,
 };
 use std::fs;
 use std::io::{Read, Write};
@@ -126,6 +126,25 @@ fn test_email_processor_injects_and_bypasses_wrapped_by_header() {
 }
 
 #[test]
+fn test_email_processor_bypasses_body_with_existing_stationery() {
+    let cfg = sample_config();
+    let processor = EmailProcessor::new(cfg);
+
+    // E-mail sem qualquer cabeçalho X-Papeli-*, mas cujo corpo já contém cartão do Papéli
+    let raw_with_paper_card = b"From: carlos@acme.com\r\nTo: dest@exemplo.org\r\nSubject: Teste\r\nContent-Type: text/html\r\n\r\n<div class=\"paper-card\"><table><tr><td>Ja envelopado</td></tr></table></div>";
+    assert!(
+        processor.process_email(raw_with_paper_card).is_none(),
+        "E-mail com classe paper-card no HTML deve sofrer bypass automático para evitar duplo encapsulamento"
+    );
+
+    let raw_with_papeli_sig = b"From: carlos@acme.com\r\nTo: dest@exemplo.org\r\nSubject: Teste\r\nContent-Type: text/plain\r\n\r\nOla!\n<!--papeli:sig:start:long-->\nCarlos\n<!--papeli:sig:end:long-->";
+    assert!(
+        processor.process_email(raw_with_papeli_sig).is_none(),
+        "E-mail com tag semântica de assinatura papeli:sig no corpo deve sofrer bypass para evitar duplo encapsulamento"
+    );
+}
+
+#[test]
 fn test_milter_stream_wire_protocol() {
     let cfg = sample_config();
     let processor = EmailProcessor::new(cfg);
@@ -163,14 +182,28 @@ fn test_milter_stream_wire_protocol() {
     // 3. Enviar SMFIC_BODYEOB (End of Message)
     send_frame(&mut client, &[SMFIC_BODYEOB]);
 
-    // Esperar pelo menos um SMFIR_REPLBODY e depois SMFIS_CONTINUE
+    // Esperar SMFIR_CHGHEADER, SMFIR_ADDHEADER, SMFIR_REPLBODY e depois SMFIS_CONTINUE
     let mut received_replbody = false;
     let mut received_continue = false;
+    let mut added_headers = Vec::new();
 
-    for _ in 0..10 {
+    for _ in 0..20 {
         let frame = read_frame(&mut client);
         if frame[0] == SMFIR_REPLBODY {
             received_replbody = true;
+        } else if frame[0] == SMFIR_ADDHEADER {
+            // SMFIR_ADDHEADER payload: name\0value\0
+            let payload = &frame[1..];
+            if let Some(zero_pos) = payload.iter().position(|&b| b == 0) {
+                let name = String::from_utf8_lossy(&payload[..zero_pos]).to_string();
+                let val_slice = &payload[zero_pos + 1..];
+                let val = if let Some(end_pos) = val_slice.iter().position(|&b| b == 0) {
+                    String::from_utf8_lossy(&val_slice[..end_pos]).to_string()
+                } else {
+                    String::from_utf8_lossy(val_slice).to_string()
+                };
+                added_headers.push((name, val));
+            }
         } else if frame[0] == SMFIS_CONTINUE {
             received_continue = true;
             break;
@@ -184,6 +217,20 @@ fn test_milter_stream_wire_protocol() {
     assert!(
         received_continue,
         "Milter deve finalizar com SMFIS_CONTINUE"
+    );
+    assert!(
+        added_headers
+            .iter()
+            .any(|(k, v)| k.eq_ignore_ascii_case("X-Papeli-Processed") && v == "true"),
+        "Milter deve enviar SMFIR_ADDHEADER para X-Papeli-Processed: true. Recebidos: {:?}",
+        added_headers
+    );
+    assert!(
+        added_headers
+            .iter()
+            .any(|(k, _)| k.eq_ignore_ascii_case("X-Papeli-Wrapped-By")),
+        "Milter deve enviar SMFIR_ADDHEADER para X-Papeli-Wrapped-By. Recebidos: {:?}",
+        added_headers
     );
 
     // 4. Enviar SMFIC_QUIT

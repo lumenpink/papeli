@@ -284,5 +284,13 @@ fn test_lumenlohn_mjml_compilation() {
             html.contains("Manifestação técnica pericial referente aos quesitos apresentados.")
         );
         assert!(html.contains("lumenlohn.com.br"));
+        assert!(
+            content.contains("width=\"30%\""),
+            "Coluna da pílula deve ter largura expandida para 30%"
+        );
+        assert!(
+            content.contains("white-space: nowrap;"),
+            "Pílula deve conter white-space: nowrap; para prevenir quebra de linha com emoji"
+        );
     }
 }
