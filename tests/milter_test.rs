@@ -137,10 +137,10 @@ fn test_email_processor_bypasses_body_with_existing_stationery() {
         "E-mail com classe paper-card no HTML deve sofrer bypass automático para evitar duplo encapsulamento"
     );
 
-    let raw_with_papeli_sig = b"From: carlos@acme.com\r\nTo: dest@exemplo.org\r\nSubject: Teste\r\nContent-Type: text/plain\r\n\r\nOla!\n<!--papeli:sig:start:long-->\nCarlos\n<!--papeli:sig:end:long-->";
+    let raw_with_text_stationery = b"From: carlos@acme.com\r\nTo: dest@exemplo.org\r\nSubject: Teste\r\nContent-Type: text/plain\r\n\r\n=== ACME Corporation ===\n\nOla!\n\n--\nCarlos";
     assert!(
-        processor.process_email(raw_with_papeli_sig).is_none(),
-        "E-mail com tag semântica de assinatura papeli:sig no corpo deve sofrer bypass para evitar duplo encapsulamento"
+        processor.process_email(raw_with_text_stationery).is_none(),
+        "E-mail que ja contem cabecalho de papel de carta no texto simples deve sofrer bypass para evitar duplo encapsulamento"
     );
 }
 

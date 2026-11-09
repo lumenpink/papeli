@@ -87,6 +87,23 @@ impl EmailProcessor {
             return None;
         }
 
+        // Bypass adicional por salvaguarda semântica do corpo (prevenção contra duplo encapsulamento)
+        let body_already_wrapped = if let Some(html) = email.body_html.as_deref() {
+            html.contains("paper-card")
+                || html.contains("papeli-sheet")
+                || html.contains("site-pill")
+        } else {
+            false
+        } || if let Some(txt) = email.body_text.as_deref() {
+            txt.starts_with("=== ") && txt.contains(" ===")
+        } else {
+            false
+        };
+
+        if body_already_wrapped {
+            return None;
+        }
+
         // 0. Detectar tema manual via Assunto ou Cabeçalho X-Papeli-Theme
         let (clean_subject, subject_theme) = email
             .subject
@@ -323,6 +340,14 @@ pub fn handle_milter_stream<S: Read + Write>(mut stream: S, processor: &EmailPro
                     // Remove Content-Transfer-Encoding no nível superior, pois multipart/* não pode ter CTE base64/qp raiz
                     send_change_header(&mut stream, 1, "Content-Transfer-Encoding", "");
 
+                    // Injeta cabeçalhos de controle X-Papeli via comando Milter SMFIR_ADDHEADER no Postfix
+                    if let Some(processed) = extract_header_value(header_part, "X-Papeli-Processed") {
+                        send_add_header(&mut stream, "X-Papeli-Processed", &processed);
+                    }
+                    if let Some(wrapped_by) = extract_header_value(header_part, "X-Papeli-Wrapped-By") {
+                        send_add_header(&mut stream, "X-Papeli-Wrapped-By", &wrapped_by);
+                    }
+
                     // 2. Envia replbody exclusivamente com o corpo da mensagem (após CRLF CRLF)
                     for chunk in body_part.chunks(65000) {
                         let mut repl_packet = Vec::with_capacity(chunk.len() + 1);
@@ -401,6 +426,16 @@ pub fn send_change_header<W: Write>(writer: &mut W, index: u32, name: &str, valu
     let mut pkt = Vec::new();
     pkt.push(SMFIR_CHGHEADER);
     pkt.extend_from_slice(&index.to_be_bytes());
+    pkt.extend_from_slice(name.as_bytes());
+    pkt.push(0);
+    pkt.extend_from_slice(value.as_bytes());
+    pkt.push(0);
+    send_frame(writer, &pkt);
+}
+
+pub fn send_add_header<W: Write>(writer: &mut W, name: &str, value: &str) {
+    let mut pkt = Vec::new();
+    pkt.push(SMFIR_ADDHEADER);
     pkt.extend_from_slice(name.as_bytes());
     pkt.push(0);
     pkt.extend_from_slice(value.as_bytes());
