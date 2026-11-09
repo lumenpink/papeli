@@ -3,7 +3,7 @@
 ## [Unreleased]
 
 ### Features
-  - (updater) suporte a downloads soberanos na banca e xdg updater (closes #18)
+  - (updater) suporte a downloads autônomos na banca e xdg updater (closes #18)
   - (ci) publicar release linux-x86_64 com tag latest na gambi (closes #20)
   - (meta) gerar card oficial de opengraph e banner social (closes #16)
   - (site) add documentation site, forgejo ci and cloudflare pages deploy
@@ -15,6 +15,7 @@
   - (mime) parse and reconstruct MIME tree preserving attachments (closes #6)
 
 ### Bug Fixes
+  - (milter) emitir smfir_addheader e sanear layout do template lumenlohn (closes #26)
   - (ci) injetar no_proxy na esteira e expurgar actions/cache (closes #25)
   - (site) corrigir sintaxe de comentarios no cabecalho _headers do Cloudflare (closes #24)
   - (filter) prevenir duplo encapsulamento e rastrear no emissor via cabecalho x-papeli (closes #23)
