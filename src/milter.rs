@@ -341,10 +341,13 @@ pub fn handle_milter_stream<S: Read + Write>(mut stream: S, processor: &EmailPro
                     send_change_header(&mut stream, 1, "Content-Transfer-Encoding", "");
 
                     // Injeta cabeçalhos de controle X-Papeli via comando Milter SMFIR_ADDHEADER no Postfix
-                    if let Some(processed) = extract_header_value(header_part, "X-Papeli-Processed") {
+                    if let Some(processed) = extract_header_value(header_part, "X-Papeli-Processed")
+                    {
                         send_add_header(&mut stream, "X-Papeli-Processed", &processed);
                     }
-                    if let Some(wrapped_by) = extract_header_value(header_part, "X-Papeli-Wrapped-By") {
+                    if let Some(wrapped_by) =
+                        extract_header_value(header_part, "X-Papeli-Wrapped-By")
+                    {
                         send_add_header(&mut stream, "X-Papeli-Wrapped-By", &wrapped_by);
                     }
 
