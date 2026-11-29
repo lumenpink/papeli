@@ -1,0 +1,13 @@
+{
+  "abstract": "Projeto papeli governado conforme a norma técnica GOST v3.0.",
+  "schema_version": 1,
+  "site_type": "binary",
+  "slug": "papeli",
+  "summary": "Módulo papeli do ecossistema Gosplan",
+  "tagline": "Repositório papeli",
+  "tags": [
+    "gost",
+    "tulipa"
+  ],
+  "title": "papeli"
+}
