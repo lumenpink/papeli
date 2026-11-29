@@ -37,3 +37,7 @@ A documentação completa, arquitetura e guias operacionais estão organizados e
 ## 📄 Licença
 
 Este projeto é software livre licenciado sob a [GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later).
+
+---
+
+Desenvolvido com autonomia tecnológica travesti por [lumen.pink](https://lumen.pink).
