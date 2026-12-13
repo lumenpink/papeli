@@ -81,6 +81,10 @@ pub const TEMPLATE_ANOS80_CONSTELACAO: &str =
 pub const TEMPLATE_ANOS80_JARDIM: &str = include_str!("../templates/anos80_jardim_encantado.mjml");
 pub const TEMPLATE_ANOS80_ARCOIRIS: &str = include_str!("../templates/anos80_arcoiris_pastel.mjml");
 
+/// Papel formal com perfil lumen.pink (#31): sério, sem marca de perícia.
+/// Escolha deliberada via `[tema:serio]`; fora do pool aleatório anos 80.
+pub const TEMPLATE_FORMAL: &str = include_str!("../templates/formal.mjml");
+
 pub const ALL_BUILTIN_THEMES: &[&str] = &[
     "anos80_rosinha_frufru",
     "anos80_moranguinho",
@@ -107,6 +111,9 @@ pub fn canonical_theme_name(alias: &str) -> &'static str {
         "constelacao" | "pop" | "estrelas" | "anos80_constelacao_pop" => "anos80_constelacao_pop",
         "jardim" | "floral" | "anos80_jardim_encantado" => "anos80_jardim_encantado",
         "arcoiris" | "rainbow" | "anos80_arcoiris_pastel" => "anos80_arcoiris_pastel",
+        "serio" | "formal" => "formal",
+        "fofo" | "kawaii" | "hackawaii" => "hackawaii",
+        "lumenlohn" => "lumenlohn",
         "default" | "padrao" => "default",
         _ => "default",
     }
@@ -124,6 +131,7 @@ pub fn get_builtin_template(name: &str) -> Option<&'static str> {
         "anos80_constelacao_pop" => Some(TEMPLATE_ANOS80_CONSTELACAO),
         "anos80_jardim_encantado" => Some(TEMPLATE_ANOS80_JARDIM),
         "anos80_arcoiris_pastel" => Some(TEMPLATE_ANOS80_ARCOIRIS),
+        "formal" => Some(TEMPLATE_FORMAL),
         "default" => {
             if name.eq_ignore_ascii_case("default") || name.eq_ignore_ascii_case("padrao") {
                 Some(DEFAULT_MJML_TEMPLATE)

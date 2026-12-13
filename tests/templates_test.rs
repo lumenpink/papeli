@@ -294,3 +294,55 @@ fn test_lumenlohn_mjml_compilation() {
         );
     }
 }
+
+// --- #31: tema formal com perfil lumen.pink ---
+
+#[test]
+fn test_extract_theme_tags_serio_e_fofo() {
+    use papeli::templates::extract_theme_tag;
+
+    let (clean, theme) = extract_theme_tag("Solicitação de desassociação [tema:serio]");
+    assert_eq!(clean, "Solicitação de desassociação");
+    assert_eq!(theme.as_deref(), Some("formal"));
+
+    let (clean, theme) = extract_theme_tag("[tema:formal] Ofício");
+    assert_eq!(clean, "Ofício");
+    assert_eq!(theme.as_deref(), Some("formal"));
+
+    let (clean, theme) = extract_theme_tag("Novidades [tema:fofo]");
+    assert_eq!(clean, "Novidades");
+    assert_eq!(theme.as_deref(), Some("hackawaii"));
+}
+
+#[test]
+fn test_formal_template_renderiza_perfil_lumen_pink() {
+    use minijinja::context;
+    use papeli::templates::{TemplateEngine, get_builtin_template};
+
+    let mjml = get_builtin_template("formal").expect("formal deve ser template embutido");
+    assert!(
+        !mjml.to_lowercase().contains("perícia")
+            && !mjml.to_lowercase().contains("pericia")
+            && !mjml.to_lowercase().contains("sigilo"),
+        "formal não pode carregar marca de perícia nem disclaimer de sigilo"
+    );
+
+    let engine = TemplateEngine::new();
+    let ctx = context! {
+        header_title => "Lumen Pink",
+        subject => "Solicitação de desassociação",
+        logo_url => "",
+        company_name => "",
+        content_html => "<p>Prezados, solicito meu desligamento.</p>",
+        content_text => "Prezados, solicito meu desligamento.",
+        signature_html => "<p>Lumen Müller Lohn Freitas</p>",
+        signature_text => "Lumen Müller Lohn Freitas",
+    };
+    let html = engine.render_html(mjml, &ctx).unwrap();
+    assert!(
+        html.contains("Lumen Pink"),
+        "título do perfil deve aparecer"
+    );
+    assert!(html.contains("solicito meu desligamento"));
+    assert!(html.contains("Lumen Müller Lohn Freitas"));
+}
