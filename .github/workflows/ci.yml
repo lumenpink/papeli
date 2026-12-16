@@ -1,0 +1,53 @@
+# Espelho de checks pro GitHub Actions.
+# Contrato: docs/dev/ci-e-espelho-github.md
+# Canonico (Gambi): .forgejo/workflows/ci.yml — este arquivo espelha
+# SOMENTE os passos de verificacao do job `test` de la, na mesma imagem
+# hermetica publicada no GHCR. Os jobs de deploy do canonico (com
+# credenciais internas da fabrica) nao rodam aqui: publicacao e CD
+# continuam exclusivos de casa.
+name: CI (checks)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+env:
+  RUST_BACKTRACE: 1
+  # So o no_proxy minusculo: o GitHub rejeita o workflow inteiro quando
+  # no_proxy e NO_PROXY aparecem juntos no mesmo mapa env.
+  no_proxy: "localhost,127.0.0.1,::1"
+
+jobs:
+  test:
+    name: "Test & Build (Rust)"
+    # Guarda: se a Forgejo ler este arquivo pelo fallback, o job e pulado.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/lumenpink/gost-ci-cross:latest
+
+    steps:
+      - name: "Checkout"
+        uses: actions/checkout@v4
+
+      # Passo so do espelho (contrato, ticket #33): em job de conteiner o
+      # safe.directory que o checkout registra vale so pra HOME temporaria
+      # dele; sem registrar de novo, o git do conteiner recusa o workspace
+      # por dubious ownership.
+      - name: "Registrar workspace como safe.directory"
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: "cargo test — Unit & Integration Tests"
+        run: cargo test --all-features -- --test-threads=4
+
+      - name: "cargo clippy — Lints"
+        run: cargo clippy --all-features -- -D warnings
+
+      - name: "cargo fmt — Format check"
+        run: cargo fmt -- --check
+
+      - name: "cargo build --release"
+        run: cargo build --release

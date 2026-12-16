@@ -32,7 +32,7 @@ else
 fi
 
 # 4. Validar container soberano gost-ci-cross
-if ! grep -q "gambi.2lp.in/lumen/gost-ci-cross" "$WORKFLOW_FILE"; then
+if ! grep -q "ghcr.io/lumenpink/gost-ci-cross" "$WORKFLOW_FILE"; then
     echo "FALHA: Container soberano 'gost-ci-cross' não configurado no deploy-banca."
     FAILED=1
 else

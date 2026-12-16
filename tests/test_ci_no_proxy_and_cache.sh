@@ -51,7 +51,7 @@ else
 fi
 
 # 5. Validar imagem gost-ci-cross no job de teste
-if ! grep -A 10 "test:" "$WORKFLOW_FILE" | grep -q "gambi.2lp.in/lumen/gost-ci-cross:latest"; then
+if ! grep -A 10 "test:" "$WORKFLOW_FILE" | grep -q "ghcr.io/lumenpink/gost-ci-cross:latest"; then
     echo "FALHA: Imagem gost-ci-cross:latest ausente no job test."
     FAILED=1
 else
