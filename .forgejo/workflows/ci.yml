@@ -20,7 +20,7 @@ jobs:
     name: "Test & Build (Rust)"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-cross:latest
+      image: ghcr.io/lumenpink/gost-ci-cross:latest
 
     steps:
       - name: "Checkout"
@@ -45,7 +45,7 @@ jobs:
     name: "Deploy Documentation Site (papeli.2lp.in)"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-cross:latest
+      image: ghcr.io/lumenpink/gost-ci-cross:latest
     needs: [test]
     if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && github.event_name == 'push'
     env:
@@ -81,7 +81,7 @@ jobs:
     name: "Deploy Packages to Banca & R2"
     runs-on: ubuntu-latest
     container:
-      image: gambi.2lp.in/lumen/gost-ci-cross:latest
+      image: ghcr.io/lumenpink/gost-ci-cross:latest
     needs: [test]
     if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) && github.event_name == 'push'
     steps:
