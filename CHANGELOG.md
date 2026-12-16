@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Features
+  - (ci) espelho de checks no GitHub Actions e imagens gost-ci-cross via GHCR (closes #33)
   - (updater) suporte a downloads autônomos na banca e xdg updater (closes #18)
   - (ci) publicar release linux-x86_64 com tag latest na gambi (closes #20)
   - (meta) gerar card oficial de opengraph e banner social (closes #16)
